@@ -1,0 +1,101 @@
+import { Box, minor, Typography } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import { useEffect, useState } from 'react';
+import { fetchCempData } from './airtableClient';
+
+const TARGET_BLOCK = 23;
+
+const leagueColors = {
+  A: '#ff9900',
+  B: '#ffff00',
+  C: '#00ff00',
+  D: '#00ffff',
+};
+
+function formatTimeCemp(input) {
+    const [h, m, s] = input.split(':');
+    const [sec, ms = "0"] = s.split('.');
+    const totalMinutes = parseInt(h) * 60 + parseInt(m);
+    const totalSeconds = parseInt(sec);
+    const formattedMinutes = totalMinutes.toString();
+    const formattedSeconds = totalSeconds.toString().padStart(2, '0');
+
+    if (totalMinutes < 10) {
+    //   const truncatedMs = ms.padEnd(3, '0').slice(0, 3); // ensure exactly 3 digits
+      const truncatedMs = ms % 10 == 0 ? ms / 10 : ms;
+      return `${formattedMinutes}:${formattedSeconds}.${truncatedMs}`;
+    } else {
+      return `${formattedMinutes}:${formattedSeconds}`;
+    }
+}
+
+function formatMbldResult(result)
+{
+    if (!result 
+        || !result["Time"]
+        || !result["Solved"]
+        || !result["Attempted"]) {
+        return "DNS"
+    }
+
+    return result["Solved"] 
+        + "/" + result["Attempted"]
+        + " " + formatTimeCemp(result["Time"]);
+}
+
+const columns = [
+  {
+    field: 'Rank',
+    headerName: 'Pořadí',
+    width: 90,
+    renderCell: (params) => {
+      const value = params.value;
+      if (value === 1) return '1 🥇';
+      if (value === 2) return '2 🥈';
+      if (value === 3) return '3 🥉';
+      return value;
+    },
+  },
+  { field: 'CompetitorFullName', headerName: 'Soutěžící', flex: 2, minWidth: 200},
+  { field: 'attempt1', headerName: 'Pokus 1', flex: 1, minWidth: 150, sortable: false, renderCell: params => formatMbldResult(params.value) },
+  { field: 'attempt2', headerName: 'Pokus 2', flex: 1, minWidth: 150, sortable: false, renderCell: params => formatMbldResult(params.value)  },
+  { field: 'attempt3', headerName: 'Pokus 3', flex: 1, minWidth: 150, sortable: false, renderCell: params => formatMbldResult(params.value)  },
+  { field: 'attempt4', headerName: 'Pokus 4', flex: 1, minWidth: 150, sortable: false, renderCell: params => formatMbldResult(params.value)  },
+  { field: 'Points', headerName: 'Bodů', width: 100 },
+];
+
+export default function CempTable() {
+  const [tables, setTables] = useState({ A: [], B: [], C: [], D: [] });
+
+  useEffect(() => {
+    fetchCempData(TARGET_BLOCK).then(setTables);
+  }, []);
+
+  return (
+    <Box>
+      {Object.entries(tables).map(([league, rows]) =>
+        rows.length > 0 ? (
+          <Box key={league} sx={{ mt: 4 }}>
+            <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 1 }}>
+              Liga {league}
+            </Typography>
+            <DataGrid
+              rows={rows}
+              columns={columns}
+              autoHeight
+              disableColumnMenu
+              sortingOrder={['asc', 'desc']}
+              density="comfortable"
+              hideFooter
+              initialState={{
+                sorting: {
+                  sortModel: [{ field: 'Rank', sort: 'asc' }],
+                },
+              }}
+            />
+          </Box>
+        ) : null
+      )}
+    </Box>
+  );
+}

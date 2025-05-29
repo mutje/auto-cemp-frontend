@@ -1,0 +1,5 @@
+Colors of leagues
+A #ff9900
+B  #ffff00
+C #00ff00
+D #00ffff
