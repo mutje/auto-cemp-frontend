@@ -1,4 +1,13 @@
-import { Box, minor, Typography, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
+import {
+   Box,
+   minor,
+   Typography,
+   FormControl,
+   InputLabel,
+   Select,
+   MenuItem,
+   CircularProgress
+  } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
 import { fetchCempData } from './airtableClient';
@@ -68,9 +77,13 @@ const columns = [
 export default function CempTable() {
   const [tables, setTables] = useState({ A: [], B: [], C: [], D: [] });
   const [block, setBlock] = useState(TARGET_BLOCK);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchCempData(block).then(setTables);
+    setLoading(true);
+    fetchCempData(block)
+      .then(setTables)
+      .finally(() => setLoading(false));
   }, [block]);
 
   return (
@@ -90,28 +103,34 @@ export default function CempTable() {
           ))}
         </Select>
       </FormControl>
-      {Object.entries(tables).map(([league, rows]) =>
-        rows.length > 0 ? (
-          <Box key={league} sx={{ mt: 4 }}>
-            <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 1 }}>
-              Liga {league}
-            </Typography>
-            <DataGrid
-              rows={rows}
-              columns={columns}
-              autoHeight
-              disableColumnMenu
-              sortingOrder={['asc', 'desc']}
-              density="comfortable"
-              hideFooter
-              initialState={{
-                sorting: {
-                  sortModel: [{ field: 'Rank', sort: 'asc' }],
-                },
-              }}
-            />
-          </Box>
-        ) : null
+      {loading ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        Object.entries(tables).map(([league, rows]) =>
+          rows.length > 0 ? (
+            <Box key={league} sx={{ mt: 4 }}>
+              <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 1 }}>
+                Liga {league}
+              </Typography>
+              <DataGrid
+                rows={rows}
+                columns={columns}
+                autoHeight
+                disableColumnMenu
+                sortingOrder={['asc', 'desc']}
+                density="comfortable"
+                hideFooter
+                initialState={{
+                  sorting: {
+                    sortModel: [{ field: 'Rank', sort: 'asc' }],
+                  },
+                }}
+              />
+            </Box>
+          ) : null
+        )
       )}
     </Box>
   );
