@@ -11,8 +11,16 @@ const airtable = axios.create({
   },
 });
 
-
-
+export async function fetchActiveBlock() {
+  const res = await airtable.get(`/Settings`, {
+    params: {
+      filterByFormula: `{key} = 'active_overall_block'`,
+      maxRecords: 1,
+    },
+  });
+  const record = res.data.records[0];
+  return record?.fields?.Value ?? 1;
+}
 
 export async function fetchCempData(overallBlock = 3) {
   const leagueColors = { A: '#ff9900', B: '#ffff00', C: '#00ff00', D: '#00ffff' };

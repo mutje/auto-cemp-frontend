@@ -1,19 +1,16 @@
 import {
-   Box,
-   minor,
-   Typography,
-   FormControl,
-   InputLabel,
-   Select,
-   MenuItem,
-   CircularProgress
-  } from '@mui/material';
+  Box,
+  minor,
+  Typography,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  CircularProgress
+} from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
-import { fetchCempData } from './airtableClient';
-
-const TARGET_BLOCK = 23; 
-const BLOCK_OPTIONS = [21, 22, 23, 24, 25]; // Add or adjust block numbers as needed
+import { fetchCempData, fetchActiveBlock } from './airtableClient';
 
 const leagueColors = {
   A: '#ff9900',
@@ -76,15 +73,35 @@ const columns = [
 
 export default function CempTable() {
   const [tables, setTables] = useState({ A: [], B: [], C: [], D: [] });
-  const [block, setBlock] = useState(TARGET_BLOCK);
+  const [block, setBlock] = useState(null);
+  const [blockOptions, setBlockOptions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [settingsLoading, setSettingsLoading] = useState(true);
 
   useEffect(() => {
+    setSettingsLoading(true);
+    fetchActiveBlock().then(activeBlock => {
+      setBlock(activeBlock);
+      setBlockOptions(Array.from({ length: activeBlock }, (_, i) => i + 1));
+      setSettingsLoading(false);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (block == null) return;
     setLoading(true);
     fetchCempData(block)
       .then(setTables)
       .finally(() => setLoading(false));
   }, [block]);
+
+  if (settingsLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Box>
@@ -96,7 +113,7 @@ export default function CempTable() {
           label="Target Block"
           onChange={e => setBlock(e.target.value)}
         >
-          {BLOCK_OPTIONS.map(b => (
+          {blockOptions.map(b => (
             <MenuItem key={b} value={b}>
               Block {b}
             </MenuItem>
