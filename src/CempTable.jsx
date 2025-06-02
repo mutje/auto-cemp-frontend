@@ -1,9 +1,10 @@
-import { Box, minor, Typography } from '@mui/material';
+import { Box, minor, Typography, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
 import { fetchCempData } from './airtableClient';
 
-const TARGET_BLOCK = 23;
+const TARGET_BLOCK = 23; 
+const BLOCK_OPTIONS = [21, 22, 23, 24, 25]; // Add or adjust block numbers as needed
 
 const leagueColors = {
   A: '#ff9900',
@@ -66,13 +67,29 @@ const columns = [
 
 export default function CempTable() {
   const [tables, setTables] = useState({ A: [], B: [], C: [], D: [] });
+  const [block, setBlock] = useState(TARGET_BLOCK);
 
   useEffect(() => {
-    fetchCempData(TARGET_BLOCK).then(setTables);
-  }, []);
+    fetchCempData(block).then(setTables);
+  }, [block]);
 
   return (
     <Box>
+      <FormControl sx={{ minWidth: 180, mb: 2 }}>
+        <InputLabel id="block-select-label">Target Block</InputLabel>
+        <Select
+          labelId="block-select-label"
+          value={block}
+          label="Target Block"
+          onChange={e => setBlock(e.target.value)}
+        >
+          {BLOCK_OPTIONS.map(b => (
+            <MenuItem key={b} value={b}>
+              Block {b}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
       {Object.entries(tables).map(([league, rows]) =>
         rows.length > 0 ? (
           <Box key={league} sx={{ mt: 4 }}>
