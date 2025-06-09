@@ -6,8 +6,11 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  CircularProgress
+  CircularProgress,
+  IconButton
 } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { DataGrid } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
 import { fetchCempData, fetchActiveBlock } from './airtableClient';
@@ -40,12 +43,12 @@ function formatMbldResult(result)
 {
     if (!result 
         || !result["Time"]
-        || !result["Solved"]
-        || !result["Attempted"]) {
+        || !result["Attempted"]) 
+    {
         return "DNS"
     }
 
-    return result["Solved"] 
+    return (result["Solved"] ?? 0)
         + "/" + result["Attempted"]
         + " " + formatTimeCemp(result["Time"]);
 }
@@ -95,6 +98,14 @@ export default function CempTable() {
       .finally(() => setLoading(false));
   }, [block]);
 
+  const handlePrevBlock = () => {
+    setBlock((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleNextBlock = () => {
+    setBlock((prev) => Math.min(blockOptions[blockOptions.length - 1], prev + 1));
+  };
+
   if (settingsLoading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
@@ -105,21 +116,37 @@ export default function CempTable() {
 
   return (
     <Box>
-      <FormControl sx={{ minWidth: 180, mb: 2 }}>
-        <InputLabel id="block-select-label">Target Block</InputLabel>
-        <Select
-          labelId="block-select-label"
-          value={block}
-          label="Target Block"
-          onChange={e => setBlock(e.target.value)}
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <IconButton
+          aria-label="Previous block"
+          onClick={handlePrevBlock}
+          disabled={block <= 1}
         >
-          {blockOptions.map(b => (
-            <MenuItem key={b} value={b}>
-              Block {b}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+          <ArrowBackIcon />
+        </IconButton>
+        <FormControl sx={{ minWidth: 180 }}>
+          <InputLabel id="block-select-label">Target Block</InputLabel>
+          <Select
+            labelId="block-select-label"
+            value={block}
+            label="Target Block"
+            onChange={e => setBlock(e.target.value)}
+          >
+            {blockOptions.map(b => (
+              <MenuItem key={b} value={b}>
+                Block {b}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        <IconButton
+          aria-label="Next block"
+          onClick={handleNextBlock}
+          disabled={block >= blockOptions[blockOptions.length - 1]}
+        >
+          <ArrowForwardIcon />
+        </IconButton>
+      </Box>
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
           <CircularProgress />
