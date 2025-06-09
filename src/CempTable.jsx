@@ -41,11 +41,14 @@ function formatTimeCemp(input) {
 
 function formatMbldResult(result)
 {
-    if (!result 
-        || !result["Time"]
-        || !result["Attempted"]) 
+    if (!result)
     {
-        return "DNS"
+      return "DNS"
+    }  
+
+    if (result["Attempted"] === 0)
+    {
+      return "DNF"
     }
 
     return (result["Solved"] ?? 0)
