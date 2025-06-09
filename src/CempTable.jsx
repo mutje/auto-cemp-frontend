@@ -31,8 +31,9 @@ function formatTimeCemp(input) {
     const formattedSeconds = totalSeconds.toString().padStart(2, '0');
 
     if (totalMinutes < 10) {
-    //   const truncatedMs = ms.padEnd(3, '0').slice(0, 3); // ensure exactly 3 digits
-      const truncatedMs = ms % 10 == 0 ? ms / 10 : ms;
+      // display only hundreths
+      const truncatedMs = (ms / 10).toString().padEnd(2, '0').slice(0, 2);
+
       return `${formattedMinutes}:${formattedSeconds}.${truncatedMs}`;
     } else {
       return `${formattedMinutes}:${formattedSeconds}`;
