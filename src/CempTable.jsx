@@ -129,16 +129,16 @@ export default function CempTable() {
           <ArrowBackIcon />
         </IconButton>
         <FormControl sx={{ minWidth: 180 }}>
-          <InputLabel id="block-select-label">Target Block</InputLabel>
+          <InputLabel id="block-select-label">Blok</InputLabel>
           <Select
             labelId="block-select-label"
             value={block}
-            label="Target Block"
+            label="Blok"
             onChange={e => setBlock(e.target.value)}
           >
             {blockOptions.map(b => (
               <MenuItem key={b} value={b}>
-                Block {b}
+                ČeMP {b}
               </MenuItem>
             ))}
           </Select>
