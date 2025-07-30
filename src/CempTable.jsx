@@ -25,14 +25,15 @@ const leagueColors = {
 function formatTimeCemp(input) {
     const [h, m, s] = input.split(':');
     const [sec, ms = "0"] = s.split('.');
-    const totalMinutes = parseInt(h) * 60 + parseInt(m);
-    const totalSeconds = parseInt(sec);
+    const totalMinutes = parseInt(h, 10) * 60 + parseInt(m, 10);
+    const totalSeconds = parseInt(sec, 10);
     const formattedMinutes = totalMinutes.toString();
     const formattedSeconds = totalSeconds.toString().padStart(2, '0');
 
     if (totalMinutes < 10) {
       // display only hundreths
-      const truncatedMs = (ms / 10).toString().padEnd(2, '0').slice(0, 2);
+      const msNum = parseInt(ms.padEnd(3, '0'), 10);
+      const truncatedMs = Math.floor(msNum / 10).toString().padStart(2, '0');
 
       return `${formattedMinutes}:${formattedSeconds}.${truncatedMs}`;
     } else {
