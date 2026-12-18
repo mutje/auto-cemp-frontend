@@ -12,7 +12,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { DataGrid } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
-import { fetchSeasonData, fetchActiveBlock, getTotalSeasons, getSeasonBlocks } from './airtableClient';
+import { fetchSeasonData, getSeasonBlocks } from './airtableClient';
 
 function buildSeasonColumns(blocks) {
   const cols = [
@@ -45,39 +45,24 @@ function buildSeasonColumns(blocks) {
   return cols;
 }
 
-export default function SeasonRankings() {
+export default function SeasonRankings({ seasons }) {
   const [tables, setTables] = useState({ A: [], B: [], C: [], D: [] });
-  const [season, setSeason] = useState(null);
-  const [totalSeasons, setTotalSeasons] = useState(1);
-  const [blocks, setBlocks] = useState([]);
+  const [season, setSeason] = useState(seasons[seasons.length - 1] ?? null);
   const [loading, setLoading] = useState(false);
-  const [settingsLoading, setSettingsLoading] = useState(true);
-
-  useEffect(() => {
-    setSettingsLoading(true);
-    fetchActiveBlock().then(activeBlock => {
-      const total = getTotalSeasons(activeBlock);
-      setTotalSeasons(total);
-      setSeason(total);
-      setSettingsLoading(false);
-    });
-  }, []);
+  const blocks = season == null ? [] : getSeasonBlocks(season);
 
   useEffect(() => {
     if (season == null) return;
-    setBlocks(getSeasonBlocks(season));
     setLoading(true);
     fetchSeasonData(season)
       .then(setTables)
       .finally(() => setLoading(false));
   }, [season]);
 
-  if (settingsLoading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
-        <CircularProgress />
-      </Box>
-    );
+  const index = seasons.indexOf(season);
+
+  if (seasons.length === 0) {
+    return <Typography>V tomto ročníku zatím nejsou žádné sezóny.</Typography>;
   }
 
   const columns = buildSeasonColumns(blocks);
@@ -87,8 +72,8 @@ export default function SeasonRankings() {
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
         <IconButton
           aria-label="Previous season"
-          onClick={() => setSeason(s => Math.max(1, s - 1))}
-          disabled={season <= 1}
+          onClick={() => setSeason(seasons[Math.max(0, index - 1)])}
+          disabled={index <= 0}
         >
           <ArrowBackIcon />
         </IconButton>
@@ -100,7 +85,7 @@ export default function SeasonRankings() {
             label="Sezóna"
             onChange={e => setSeason(e.target.value)}
           >
-            {Array.from({ length: totalSeasons }, (_, i) => i + 1).map(s => (
+            {seasons.map(s => (
               <MenuItem key={s} value={s}>
                 Sezóna {s}
               </MenuItem>
@@ -109,8 +94,8 @@ export default function SeasonRankings() {
         </FormControl>
         <IconButton
           aria-label="Next season"
-          onClick={() => setSeason(s => Math.min(totalSeasons, s + 1))}
-          disabled={season >= totalSeasons}
+          onClick={() => setSeason(seasons[Math.min(seasons.length - 1, index + 1)])}
+          disabled={index >= seasons.length - 1}
         >
           <ArrowForwardIcon />
         </IconButton>
