@@ -1,6 +1,5 @@
 import {
   Box,
-  minor,
   Typography,
   FormControl,
   InputLabel,
@@ -13,7 +12,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { DataGrid } from '@mui/x-data-grid';
 import { useEffect, useState } from 'react';
-import { fetchCempData, fetchActiveBlock } from './airtableClient';
+import { fetchCempData, getSeasonForBlock } from './airtableClient';
 
 const leagueColors = {
   A: '#ff9900',
@@ -79,21 +78,10 @@ const columns = [
   { field: 'Points', headerName: 'Bodů', width: 100 },
 ];
 
-export default function CempTable() {
+export default function CempTable({ blocks }) {
   const [tables, setTables] = useState({ A: [], B: [], C: [], D: [] });
-  const [block, setBlock] = useState(null);
-  const [blockOptions, setBlockOptions] = useState([]);
+  const [block, setBlock] = useState(blocks[blocks.length - 1] ?? null);
   const [loading, setLoading] = useState(false);
-  const [settingsLoading, setSettingsLoading] = useState(true);
-
-  useEffect(() => {
-    setSettingsLoading(true);
-    fetchActiveBlock().then(activeBlock => {
-      setBlock(activeBlock);
-      setBlockOptions(Array.from({ length: activeBlock }, (_, i) => i + 1));
-      setSettingsLoading(false);
-    });
-  }, []);
 
   useEffect(() => {
     if (block == null) return;
@@ -103,20 +91,12 @@ export default function CempTable() {
       .finally(() => setLoading(false));
   }, [block]);
 
-  const handlePrevBlock = () => {
-    setBlock((prev) => Math.max(1, prev - 1));
-  };
+  const index = blocks.indexOf(block);
+  const handlePrevBlock = () => setBlock(blocks[Math.max(0, index - 1)]);
+  const handleNextBlock = () => setBlock(blocks[Math.min(blocks.length - 1, index + 1)]);
 
-  const handleNextBlock = () => {
-    setBlock((prev) => Math.min(blockOptions[blockOptions.length - 1], prev + 1));
-  };
-
-  if (settingsLoading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 6 }}>
-        <CircularProgress />
-      </Box>
-    );
+  if (blocks.length === 0) {
+    return <Typography>V tomto ročníku zatím nejsou žádné bloky.</Typography>;
   }
 
   return (
@@ -125,11 +105,11 @@ export default function CempTable() {
         <IconButton
           aria-label="Previous block"
           onClick={handlePrevBlock}
-          disabled={block <= 1}
+          disabled={index <= 0}
         >
           <ArrowBackIcon />
         </IconButton>
-        <FormControl sx={{ minWidth: 180 }}>
+        <FormControl sx={{ minWidth: 220 }}>
           <InputLabel id="block-select-label">Blok</InputLabel>
           <Select
             labelId="block-select-label"
@@ -137,9 +117,9 @@ export default function CempTable() {
             label="Blok"
             onChange={e => setBlock(e.target.value)}
           >
-            {blockOptions.map(b => (
+            {blocks.map(b => (
               <MenuItem key={b} value={b}>
-                ČeMP {b}
+                ČeMP {b} (sezóna {getSeasonForBlock(b)})
               </MenuItem>
             ))}
           </Select>
@@ -147,7 +127,7 @@ export default function CempTable() {
         <IconButton
           aria-label="Next block"
           onClick={handleNextBlock}
-          disabled={block >= blockOptions[blockOptions.length - 1]}
+          disabled={index >= blocks.length - 1}
         >
           <ArrowForwardIcon />
         </IconButton>

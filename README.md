@@ -1,12 +1,32 @@
-# React + Vite
+# ČeMP – výsledky
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web s výsledky ČeMP. Data čte z Airtable, kam je zapisují skripty z repa `autocemp`.
 
-Currently, two official plugins are available:
+Nahoře se volí **ročník** (kalendářní rok), pod ním pohledy:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Bloky** – pokusy a body v jednom bloku, po ligách
+- **Sezónní pořadí** – součet bodů za sezónu, po ligách
+- **Celý ročník** – součet bodů za všechny bloky roku
 
-## Expanding the ESLint configuration
+Ročník bloku se určuje podle data, kdy v Airtable vznikl jeho první záznam (pořadí, případně pokus).
+Blok bez dat (právě začínající) patří do aktuálního roku. Sezóna patří do roku svého prvního bloku.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Lokální vývoj
+
+```bash
+cp .env.example .env.local   # doplnit AIRTABLE_TOKEN
+npm install
+npm run dev
+```
+
+Token zůstává ve Vite proxy na tvém počítači, do prohlížeče se nedostane.
+
+## Nasazení na Cloudflare Pages
+
+1. Cloudflare → Workers & Pages → Create → Pages → Connect to Git → tohle repo
+2. Framework preset **Vite**, build command `npm run build`, output `dist`
+3. Settings → Variables and Secrets: `AIRTABLE_TOKEN` (jako Secret) a `AIRTABLE_BASE_ID`
+4. Redeploy
+
+Složka `functions/` se nasadí automaticky jako proxy `/api/airtable/*`, která k požadavkům přidá token
+a pustí jen čtení tabulek `Settings`, `Attempts` a `Rankings`.
